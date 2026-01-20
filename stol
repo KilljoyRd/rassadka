@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>All In Capone Club — Рассадка игроков</title>
+  <style>
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    :root{
+      --bg:#0b0b0b;
+      --card:#141414;
+      --card2:#101010;
+      --border:#2b2b2b;
+      --text:#f2f2f2;
+      --muted:#bdbdbd;
+      --gold:#FFC400;
+      --gold2:#FFB000;
+      --danger:#4a1616;
+      --danger2:#6a1d1d;
+      --shadow:0 10px 30px rgba(0,0,0,.55);
+      --radius:18px;
+      --gap:18px;
+      --btnH:44px;
+    }
+    body{
+      margin:0;
+      background:
+        radial-gradient(ellipse at top, rgba(255,196,0,.08), transparent 42%),
+        radial-gradient(ellipse at bottom, rgba(255,196,0,.05), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    }
+    .container{
+      max-width:1280px;
+      margin:0 auto;
+      padding:18px 18px 110px;
+    }
+
+    /* Top bar */
+    .topbar{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:10px 0 14px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+    .mascot{
+      width:54px;height:54px;
+      border-radius:14px;
+      border:1px solid rgba(255,196,0,.35);
+      background:rgba(255,196,0,.06);
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;
+      flex:0 0 auto;
+      box-shadow:0 0 20px rgba(255,196,0,.08);
+      font-size:24px;color:var(--gold);
+    }
+    .mascot img{ width:100%;height:100%;object-fit:cover;display:block; }
+    .brandText{ min-width:0;line-height:1.1; }
+    .clubName{
+      font-weight:900;
+      letter-spacing:.2px;
+      color:var(--gold);
+      font-size:16px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .clubSub{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:4px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .headerRight{ margin-left:auto; text-align:right; min-width:0; }
+    .headerRight h1{
+      margin:0 0 6px;
+      font-size:clamp(18px,2.2vw,28px);
+      font-weight:900;
+      color:var(--gold);
+      letter-spacing:.3px;
+    }
+    .headerRight .sub{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .divider{
+      height:1px;
+      background:rgba(255,196,0,.55);
+      box-shadow:0 0 18px rgba(255,196,0,.18);
+      margin:6px 0 0;
+    }
+
+    /* Buttons */
+    .btn{
+      height:var(--btnH);
+      border-radius:12px;
+      border:1px solid transparent;
+      padding:0 14px;
+      font-weight:900;
+      letter-spacing:.2px;
+      cursor:pointer;
+      user-select:none;
+      transition:.15s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      white-space:nowrap;
+    }
+    .btn:disabled{ opacity:.45; cursor:not-allowed; }
+    .btnPrimary{ background:var(--gold); color:#111; border-color:rgba(255,196,0,.9); }
+    .btnPrimary:hover{ background:var(--gold2); }
+    .btnSecondary{ background:transparent; color:var(--gold); border-color:rgba(255,196,0,.85); }
+    .btnSecondary:hover{ background:rgba(255,196,0,.08); }
+    .btnDanger{ background:var(--danger); color:#fff; border-color:rgba(255,255,255,.08); }
+    .btnDanger:hover{ background:var(--danger2); }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), transparent 35%), var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      min-width:0;
+    }
+    .cardTitle{
+      color:var(--gold);
+      font-weight:900;
+      letter-spacing:.2px;
+      margin:0 0 12px;
+      font-size:18px;
+    }
+    .muted{ color:var(--muted); }
+
+    /* Layout */
+    .mainGrid{
+      display:grid;
+      grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+      gap:var(--gap);
+      align-items:start;
+      margin-top:18px;
+      width:100%;
+    }
+    .leftCol,.rightCol{ min-width:0; width:100%; }
+    @media (max-width:1050px){
+      .headerRight{ text-align:left; margin-left:0; width:100%; }
+      .topbar{ flex-wrap:wrap; }
+      .mainGrid{ grid-template-columns:1fr; }
+    }
+
+    /* Lobby grid of numbers */
+    .numbersGrid{
+      display:grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap:10px;
+    }
+    @media (max-width:520px){
+      .numbersGrid{ grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .chip{
+      height:40px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.02)), var(--card2);
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      cursor:pointer;
+      user-select:none;
+      transition:.12s ease;
+      position:relative;
+    }
+    .chip:hover{ background:rgba(255,196,0,.08); border-color:rgba(255,196,0,.22); }
+    .chip.selected{
+      border-color:rgba(255,196,0,.95);
+      box-shadow:0 0 0 2px rgba(255,196,0,.18) inset;
+      background:rgba(255,196,0,.10);
+      color:#fff;
+    }
+    .chip.seated::after{
+      content:"●";
+      position:absolute;
+      right:8px;
+      top:6px;
+      font-size:10px;
+      color:rgba(255,196,0,.85);
+    }
+
+    /* Tables */
+    .tablesGrid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:14px;
+    }
+    @media (max-width:900px){
+      .tablesGrid{ grid-template-columns:1fr; }
+    }
+    .tableCard{
+      padding:14px;
+      background:linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%), #121212;
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      min-width:0;
+    }
+    .tableTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .tableName{
+      font-weight:900;
+      color:var(--gold);
+      letter-spacing:.2px;
+      font-size:16px;
+      margin:0;
+    }
+    .tableCount{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .tableNumbers{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      min-height:52px;
+      padding:10px;
+      border-radius:14px;
+      border:1px dashed rgba(255,196,0,.22);
+      background:rgba(255,255,255,.02);
+      min-width:0;
+    }
+    .emptyHint{
+      color:rgba(189,189,189,.75);
+      font-size:12px;
+    }
+
+    /* Bottom action bar */
+    .actionBar{
+      position:fixed;
+      left:0; right:0; bottom:0;
+      background:rgba(10,10,10,.92);
+      border-top:1px solid rgba(255,196,0,.25);
+      box-shadow:0 -10px 25px rgba(0,0,0,.5);
+      backdrop-filter: blur(8px);
+      padding:12px 12px 14px;
+      z-index:20;
+    }
+    .actionInner{
+      max-width:1280px;
+      margin:0 auto;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .selectedInfo{
+      font-weight:900;
+      color:var(--gold);
+      margin-right:auto;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:900;
+      border:1px solid rgba(255,196,0,.35);
+      background:rgba(255,196,0,.08);
+      color:var(--gold);
+    }
+    .barBtns{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    /* small top controls */
+    .topControls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .fileInput{ display:none; }
+
+    .footerNote{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="mascot" title="All In Capone Club">
+          <img src="./assets/mascot.png" alt="Mascot"
+               onerror="this.remove(); this.parentElement.textContent='🎩';" />
+        </div>
+        <div class="brandText">
+          <div class="clubName">All In Capone Club</div>
+          <div class="clubSub">Рассадка игроков · 1–60 · столы 1–6</div>
+        </div>
+      </div>
+
+      <div class="headerRight">
+        <h1>Рассадка игроков</h1>
+        <p class="sub">Тап по номеру — выбор. Внизу выбери стол, чтобы посадить. Повторный тап снимает выбор.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="mainGrid">
+      <!-- LEFT: lobby list -->
+      <section class="leftCol">
+        <div class="card">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div>
+              <h2 class="cardTitle" style="margin-bottom:6px;">Список игроков (1–60)</h2>
+              <div class="muted" style="font-size:12px;">
+                Выбирай номера слева и назначай на стол. Сидящие игроки отмечены точкой.
+              </div>
+            </div>
+            <div class="topControls">
+              <button class="btn btnSecondary" id="btnExport">Экспорт (.txt)</button>
+              <button class="btn btnSecondary" id="btnImport">Импорт (.txt)</button>
+              <button class="btn btnDanger" id="btnReset">Сбросить всё</button>
+              <input class="fileInput" type="file" id="fileImport" accept=".txt" />
+            </div>
+          </div>
+
+          <div style="margin-top:14px;" class="numbersGrid" id="lobbyGrid"></div>
+
+          <div class="footerNote">
+            Подсказка: чтобы быстро вернуть игрока со стола — нажми на его номер на столе (он станет выбранным) и внизу нажми <b style="color:var(--gold)">«В лобби»</b>.
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: tables -->
+      <section class="rightCol">
+        <div class="card">
+          <h2 class="cardTitle">Столы (1–6)</h2>
+          <div class="muted" style="font-size:12px; margin-bottom:12px;">
+            Столы готовы на будущее: используйте 4 сейчас, остальные оставьте пустыми.
+          </div>
+
+          <div class="tablesGrid" id="tablesGrid"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Bottom action bar -->
+  <div class="actionBar" id="actionBar" style="display:none;">
+    <div class="actionInner">
+      <div class="selectedInfo">
+        Выбрано: <span class="badge" id="selectedCount">0</span>
+      </div>
+      <div class="barBtns">
+        <button class="btn btnPrimary" data-seat="1">На 1 стол</button>
+        <button class="btn btnPrimary" data-seat="2">На 2 стол</button>
+        <button class="btn btnPrimary" data-seat="3">На 3 стол</button>
+        <button class="btn btnPrimary" data-seat="4">На 4 стол</button>
+        <button class="btn btnPrimary" data-seat="5">На 5 стол</button>
+        <button class="btn btnPrimary" data-seat="6">На 6 стол</button>
+        <button class="btn btnSecondary" id="btnToLobby">В лобби</button>
+        <button class="btn btnSecondary" id="btnClearSel">Снять выбор</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const LS_KEY = "aicc_seating_v1";
+      const MAX_PLAYERS = 60;
+      const TABLES = 6;
+
+      const lobbyGrid = document.getElementById("lobbyGrid");
+      const tablesGrid = document.getElementById("tablesGrid");
+      const actionBar = document.getElementById("actionBar");
+      const selectedCountEl = document.getElementById("selectedCount");
+
+      const btnToLobby = document.getElementById("btnToLobby");
+      const btnClearSel = document.getElementById("btnClearSel");
+
+      const btnExport = document.getElementById("btnExport");
+      const btnImport = document.getElementById("btnImport");
+      const fileImport = document.getElementById("fileImport");
+      const btnReset = document.getElementById("btnReset");
+
+      /** state
+       * tables: {1:[num...], 2:[...], ... 6:[...]}
+       * selected: Set<number>
+       */
+      let state = loadState() || newState();
+
+      function newState(){
+        const tables = {};
+        for(let t=1;t<=TABLES;t++) tables[t]=[];
+        return { tables, selected: [] };
+      }
+
+      function saveState(){
+        const toSave = {
+          tables: state.tables,
+          selected: Array.from(new Set(state.selected)).sort((a,b)=>a-b)
+        };
+        try{ localStorage.setItem(LS_KEY, JSON.stringify(toSave)); }catch(e){}
+      }
+
+      function loadState(){
+        try{
+          const raw = localStorage.getItem(LS_KEY);
+          if(!raw) return null;
+          const parsed = JSON.parse(raw);
+          // normalize
+          const tables = {};
+          for(let t=1;t<=TABLES;t++){
+            const arr = Array.isArray(parsed.tables?.[t]) ? parsed.tables[t] : [];
+            tables[t] = arr.map(x=>parseInt(x,10)).filter(n=>n>=1 && n<=MAX_PLAYERS);
+          }
+          const selected = Array.isArray(parsed.selected) ? parsed.selected.map(x=>parseInt(x,10)).filter(n=>n>=1 && n<=MAX_PLAYERS) : [];
+          return { tables, selected };
+        }catch(e){ return null; }
+      }
+
+      function isSeated(num){
+        for(let t=1;t<=TABLES;t++){
+          if(state.tables[t].includes(num)) return true;
+        }
+        return false;
+      }
+      function tableOf(num){
+        for(let t=1;t<=TABLES;t++){
+          if(state.tables[t].includes(num)) return t;
+        }
+        return null;
+      }
+
+      function toggleSelected(num){
+        const set = new Set(state.selected);
+        if(set.has(num)) set.delete(num);
+        else set.add(num);
+        state.selected = Array.from(set).sort((a,b)=>a-b);
+      }
+
+      function clearSelected(){
+        state.selected = [];
+      }
+
+      function updateActionBar(){
+        const n = state.selected.length;
+        selectedCountEl.textContent = String(n);
+        actionBar.style.display = n>0 ? "block" : "none";
+      }
+
+      function seatSelectedToTable(tableNum){
+        if(state.selected.length===0) return;
+
+        // Remove selected from all tables first (supports move between tables)
+        for(let t=1;t<=TABLES;t++){
+          state.tables[t] = state.tables[t].filter(n => !state.selected.includes(n));
+        }
+
+        // Add to target table, keeping unique, sorted
+        const set = new Set(state.tables[tableNum]);
+        for(const n of state.selected) set.add(n);
+        state.tables[tableNum] = Array.from(set).sort((a,b)=>a-b);
+
+        clearSelected();
+        saveState();
+        render();
+      }
+
+      function moveSelectedToLobby(){
+        if(state.selected.length===0) return;
+        for(let t=1;t<=TABLES;t++){
+          state.tables[t] = state.tables[t].filter(n => !state.selected.includes(n));
+        }
+        clearSelected();
+        saveState();
+        render();
+      }
+
+      function renderLobby(){
+        lobbyGrid.innerHTML = "";
+        for(let i=1;i<=MAX_PLAYERS;i++){
+          const div = document.createElement("div");
+          div.className = "chip";
+          if(state.selected.includes(i)) div.classList.add("selected");
+          if(isSeated(i)) div.classList.add("seated");
+          div.textContent = i;
+
+          div.addEventListener("click", ()=>{
+            toggleSelected(i);
+            saveState();
+            render();
+          });
+
+          lobbyGrid.appendChild(div);
+        }
+      }
+
+      function renderTables(){
+        tablesGrid.innerHTML = "";
+        for(let t=1;t<=TABLES;t++){
+          const card = document.createElement("div");
+          card.className = "tableCard";
+          const count = state.tables[t].length;
+
+          const top = document.createElement("div");
+          top.className = "tableTop";
+          top.innerHTML = `
+            <div>
+              <div class="tableName">${t} стол</div>
+              <div class="tableCount">${count} игрок(ов)</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btnSecondary" style="height:38px;" data-clear="${t}">Очистить</button>
+            </div>
+          `;
+
+          const area = document.createElement("div");
+          area.className = "tableNumbers";
+
+          if(count === 0){
+            const hint = document.createElement("div");
+            hint.className = "emptyHint";
+            hint.textContent = "Пусто. Выберите номера слева и нажмите «На " + t + " стол».";
+            area.appendChild(hint);
+          }else{
+            for(const num of state.tables[t]){
+              const chip = document.createElement("div");
+              chip.className = "chip";
+              chip.textContent = num;
+              if(state.selected.includes(num)) chip.classList.add("selected");
+
+              chip.title = "Тап — выбрать. Потом внизу: другой стол или «В лобби».";
+              chip.addEventListener("click", (e)=>{
+                e.stopPropagation();
+                toggleSelected(num);
+                saveState();
+                render();
+              });
+
+              area.appendChild(chip);
+            }
+          }
+
+          card.appendChild(top);
+          card.appendChild(area);
+
+          // clear table button
+          card.querySelector(`[data-clear="${t}"]`).addEventListener("click", ()=>{
+            state.tables[t] = [];
+            // если выбранные были в этом столе — они остаются выбранными, но станут "в лобби" визуально
+            saveState();
+            render();
+          });
+
+          tablesGrid.appendChild(card);
+        }
+      }
+
+      function render(){
+        renderLobby();
+        renderTables();
+        updateActionBar();
+      }
+
+      // Bottom bar actions
+      actionBar.addEventListener("click", (e)=>{
+        const btn = e.target.closest("button[data-seat]");
+        if(!btn) return;
+        const tableNum = parseInt(btn.getAttribute("data-seat"), 10);
+        seatSelectedToTable(tableNum);
+      });
+      btnToLobby.addEventListener("click", moveSelectedToLobby);
+      btnClearSel.addEventListener("click", ()=>{
+        clearSelected();
+        saveState();
+        render();
+      });
+
+      // Export / Import (.txt)
+      btnExport.addEventListener("click", ()=>{
+        const txt = buildExportTxt();
+        downloadText(txt, makeFileName("seating","txt"));
+      });
+
+      btnImport.addEventListener("click", ()=>{
+        fileImport.value = "";
+        fileImport.click();
+      });
+
+      fileImport.addEventListener("change", async ()=>{
+        const file = fileImport.files && fileImport.files[0];
+        if(!file) return;
+        const text = await file.text();
+        const imported = parseImportTxt(text);
+        if(!imported){
+          alert("Не удалось импортировать. Ожидается файл экспорта рассадки (.txt) из этой страницы.");
+          return;
+        }
+        state.tables = imported.tables;
+        state.selected = [];
+        saveState();
+        render();
+        alert("Рассадка импортирована.");
+      });
+
+      btnReset.addEventListener("click", ()=>{
+        if(!confirm("Сбросить рассадку? Все столы очистятся.")) return;
+        state = newState();
+        saveState();
+        render();
+      });
+
+      function buildExportTxt(){
+        const lines = [];
+        lines.push("ALL IN CAPONE CLUB — РАССАДКА");
+        lines.push(`Игроки: 1–${MAX_PLAYERS}, столов: ${TABLES}`);
+        lines.push("");
+        for(let t=1;t<=TABLES;t++){
+          const list = state.tables[t].slice().sort((a,b)=>a-b);
+          lines.push(`СТОЛ ${t}: ${list.length ? list.join(", ") : "-"}`);
+        }
+        lines.push("");
+        lines.push("Формат: СТОЛ N: 1, 2, 3");
+        return lines.join("\n");
+      }
+
+      function parseImportTxt(text){
+        const lines = text.split(/\r?\n/);
+        const tables = {};
+        for(let t=1;t<=TABLES;t++) tables[t]=[];
+
+        let found = 0;
+        for(const line of lines){
+          const m = line.match(/^СТОЛ\s+(\d+)\s*:\s*(.*)$/i);
+          if(!m) continue;
+          const t = parseInt(m[1],10);
+          if(!t || t<1 || t>TABLES) continue;
+          let rest = (m[2]||"").trim();
+          if(!rest || rest==="-" ){
+            tables[t]=[];
+            found++;
+            continue;
+          }
+          const nums = rest.split(",").map(s=>parseInt(s.trim(),10)).filter(n=>n>=1 && n<=MAX_PLAYERS);
+          // уникальные + сортировка
+          tables[t] = Array.from(new Set(nums)).sort((a,b)=>a-b);
+          found++;
+        }
+        if(found === 0) return null;
+
+        // убрать дубликаты между столами (на всякий)
+        const seen = new Set();
+        for(let t=1;t<=TABLES;t++){
+          const cleaned = [];
+          for(const n of tables[t]){
+            if(seen.has(n)) continue;
+            seen.add(n);
+            cleaned.push(n);
+          }
+          tables[t] = cleaned;
+        }
+        return { tables };
+      }
+
+      function downloadText(text, filename){
+        const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url), 3000);
+      }
+
+      function pad2(n){ return String(n).padStart(2,"0"); }
+      function makeFileName(prefix, ext){
+        const d=new Date();
+        return `${prefix}_${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}.${ext}`;
+      }
+
+      // Init
+      render();
+      saveState();
+    })();
+  </script>
+</body>
+</html>
